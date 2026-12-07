@@ -29,6 +29,7 @@ import norms
 import analytics
 import time_utils
 import development
+import weather
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("baby_tracker")
@@ -151,15 +152,15 @@ async def get_status(telegram_id: int, username: Optional[str] = None):
     except Exception:
         birth_date = dt_date.fromisoformat(DEFAULT_BIRTH_DATE)
 
-    age_info = norms.calculate_age_info(birth_date)
-    expert_advice = norms.get_age_advice(birth_date)
+    now_local = time_utils.get_local_now()
+    age_info = norms.calculate_age_info(birth_date, now_local.date())
+    expert_advice = norms.get_age_advice(birth_date, now_local.date())
     is_allowed = await db.is_user_allowed(telegram_id)
     is_superadmin = (telegram_id == db.SUPERADMIN_ID)
 
     next_sleep_info = None
     if not active_sleep:
         # Ребенок сейчас бодрствует
-        now_local = time_utils.get_local_now()
         if last_completed:
             wake_dt = time_utils.to_local_datetime(last_completed["end_time"])
         else:
@@ -446,6 +447,46 @@ async def api_get_development(family_id: int, week: Optional[int] = None):
         week_override=week_val
     )
     return dev_data
+
+@app.get("/api/weather/clothing")
+async def api_get_weather_clothing(family_id: Optional[int] = None, force: bool = False):
+    """Возвращает актуальную погоду в Кемерово и рекомендации по одежде малыша."""
+    birth_date = dt_date.fromisoformat(DEFAULT_BIRTH_DATE)
+    baby_name = DEFAULT_BABY_NAME
+    if family_id:
+        family_info = await db.get_family_info(family_id)
+        if family_info:
+            baby_name = family_info.get("baby_name", DEFAULT_BABY_NAME)
+            try:
+                birth_date = dt_date.fromisoformat(family_info["baby_birth_date"])
+            except Exception:
+                pass
+
+    now_local_date = time_utils.get_local_now().date()
+    age_info = norms.calculate_age_info(birth_date, now_local_date)
+
+    try:
+        current_weather = await asyncio.to_thread(weather.get_kemerovo_weather, force)
+    except Exception as e:
+        raise HTTPException(status_code=503, detail=str(e))
+
+    clothing = weather.get_clothing_recommendation(
+        temp_c=current_weather["temp_c"],
+        feels_like_c=current_weather["feels_like_c"],
+        wind_ms=current_weather["wind_ms"],
+        weather_code=current_weather["weather_code"],
+        age_months=age_info["months"],
+    )
+
+    return {
+        "weather": current_weather,
+        "clothing": clothing,
+        "baby": {
+            "name": baby_name,
+            "age_text": age_info["age_text"],
+            "months": age_info["months"],
+        },
+    }
 
 @app.get("/api/admin/whitelist")
 async def api_get_whitelist(admin_id: int = Query(...)):

@@ -148,7 +148,7 @@
     }
     .lens .tabs {
       inset: auto;
-      left: calc(-21 * var(--u) - var(--x) * 214 * var(--u) - var(--tx) * var(--u) - 1px);
+      left: calc(-21 * var(--u) - var(--x) * 171 * var(--u) - var(--tx) * var(--u) - 1px);
       top: calc(-12 * var(--u) - 1px);
       width: calc(880 * var(--u));
       height: calc(190 * var(--u));
@@ -172,8 +172,8 @@
     .thumb, .solid {
       position: absolute;
       top: calc(12 * var(--u));
-      left: calc(21 * var(--u) + var(--x) * 214 * var(--u));
-      width: calc(196 * var(--u));
+      left: calc(21 * var(--u) + var(--x) * 171 * var(--u));
+      width: calc(154 * var(--u));
       height: calc(165 * var(--u));
       translate: calc(var(--tx) * var(--u)) 0;
       scale: var(--sx) var(--sy);
@@ -183,8 +183,8 @@
       position: absolute;
       inset: 0;
       display: grid;
-      grid-template-columns: repeat(4, calc(214 * var(--u)));
-      padding: 0 calc(12 * var(--u));
+      grid-template-columns: repeat(5, calc(171 * var(--u)));
+      padding: 0 calc(12.5 * var(--u));
       pointer-events: none;
     }
     .tab {
@@ -194,7 +194,7 @@
       align-items: center;
       justify-content: center;
       gap: calc(8 * var(--u));
-      font-size: calc(22 * var(--u));
+      font-size: calc(20 * var(--u));
       font-weight: 500;
       letter-spacing: -0.01em;
       line-height: 1.2;
@@ -280,7 +280,7 @@
       </div>
     </div>
     <div class="flex items-center gap-2">
-      <button onclick="setTabBarIndex(3)" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 flex items-center justify-center text-white/70 active:scale-95 transition">
+      <button onclick="setTabBarIndex(4)" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 flex items-center justify-center text-white/70 active:scale-95 transition">
         <i class="ph ph-gear text-lg"></i>
       </button>
     </div>
@@ -762,7 +762,104 @@
     </section>
 
     <!-- ======================================================================
-         TAB 3: МАЛЫШ И СЕМЬЯ (SETTINGS & FAMILY ACCESS)
+         TAB 3: ОДЕЖДА ПО ПОГОДЕ (КЕМЕРОВО)
+         ====================================================================== -->
+    <section id="tab-clothes" class="view-section space-y-4 hidden">
+
+      <!-- WEATHER HERO CARD -->
+      <div class="apple-card p-5 space-y-4 relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/25 text-sky-300 text-[12px] font-semibold">
+            <i class="ph ph-map-pin-fill text-sky-400"></i>
+            <span>Кемерово</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="weatherUpdatedAt" class="text-[11px] text-white/40">Загрузка...</span>
+            <button onclick="loadClothingWeather(true)" id="weatherRefreshBtn" class="w-8 h-8 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 flex items-center justify-center text-white/70 active:scale-95 transition" title="Обновить погоду">
+              <i class="ph ph-arrows-clockwise text-base"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <div class="flex items-center gap-3.5">
+            <div id="weatherIcon" class="text-5xl leading-none select-none">❄️</div>
+            <div>
+              <div id="weatherTemp" class="text-4xl font-bold text-white tracking-tight tabular">--°C</div>
+              <div id="weatherCondition" class="text-[13px] text-white/65 font-medium mt-0.5">Получаем данные...</div>
+            </div>
+          </div>
+          <div class="text-right p-3 rounded-2xl bg-white/[0.05] border border-white/[0.08]">
+            <div class="text-[11px] text-white/45 font-medium">По ощущениям</div>
+            <div id="weatherFeelsLike" class="text-2xl font-bold text-sky-300 tabular">--°C</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/[0.07] flex items-center gap-2.5">
+            <i class="ph ph-wind text-sky-400 text-lg"></i>
+            <div>
+              <div class="text-[11px] text-white/40">Ветер</div>
+              <div id="weatherWind" class="text-[13px] font-semibold text-white">-- м/с</div>
+            </div>
+          </div>
+          <div class="p-3 rounded-2xl bg-white/[0.04] border border-white/[0.07] flex items-center gap-2.5">
+            <i class="ph ph-drop text-blue-400 text-lg"></i>
+            <div>
+              <div class="text-[11px] text-white/40">Влажность</div>
+              <div id="weatherHumidity" class="text-[13px] font-semibold text-white">--%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CLOTHING RECOMMENDATION CARD -->
+      <div class="apple-card p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-[12px] font-semibold uppercase tracking-wider text-white/45 flex items-center gap-1.5">
+            <i class="ph ph-t-shirt text-emerald-400"></i> Что надеть на прогулку
+          </div>
+          <span id="clothingBadge" class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold border bg-white/[0.08] text-white/75 border-white/10">...</span>
+        </div>
+
+        <div class="space-y-1.5">
+          <h3 id="clothingTitle" class="text-base font-bold text-white tracking-tight">Подбираем гардероб...</h3>
+          <p id="clothingSummary" class="text-[13px] text-white/70 leading-relaxed font-normal"></p>
+        </div>
+
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/[0.05] border border-white/[0.08] text-[12px] text-white/80">
+          <i class="ph ph-clock text-amber-400"></i>
+          <span>Длительность прогулки: <b id="clothingDuration" class="text-white">...</b></span>
+        </div>
+
+        <!-- Weather Alerts (wind/rain/snow) -->
+        <div id="clothingAlertsBox" class="hidden space-y-2">
+          <!-- Dynamic alerts -->
+        </div>
+
+        <!-- Clothing Layers List -->
+        <div id="clothingLayersList" class="space-y-2.5">
+          <!-- Dynamic layers -->
+        </div>
+
+        <!-- Age rule -->
+        <div class="p-3.5 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 space-y-1">
+          <div id="clothingAgeRule" class="text-[12px] text-indigo-200/90 leading-relaxed font-normal"></div>
+        </div>
+
+        <!-- Temperature check tip -->
+        <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 space-y-1">
+          <div class="text-[12px] font-semibold text-emerald-300 flex items-center gap-1.5">
+            <i class="ph ph-thermometer text-emerald-400"></i> Как проверить, не замёрз ли малыш:
+          </div>
+          <p id="clothingCheckTip" class="text-[12px] text-emerald-200/80 leading-relaxed font-normal"></p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ======================================================================
+         TAB 4: МАЛЫШ И СЕМЬЯ (SETTINGS & FAMILY ACCESS)
          ====================================================================== -->
     <section id="tab-settings" class="view-section space-y-4 hidden">
       
@@ -925,7 +1022,15 @@
           </span>
           <span>Развитие</span>
         </button>
-        <button class="tab" aria-label="Малыш" onclick="setTabBarIndex(3)">
+        <button class="tab" aria-label="Одежда" onclick="setTabBarIndex(3)">
+          <span class="ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
+            </svg>
+          </span>
+          <span>Одежда</span>
+        </button>
+        <button class="tab" aria-label="Малыш" onclick="setTabBarIndex(4)">
           <span class="ico">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
@@ -1237,19 +1342,19 @@
     }
 
     function ptr(e) {
-      const rc = tabsEl.getBoundingClientRect(), w = tabs[0].offsetWidth, pad = (rc.width - w * 4) / 2;
+      const rc = tabsEl.getBoundingClientRect(), w = tabs[0].offsetWidth, pad = (rc.width - w * 5) / 2;
       return (e.clientX - rc.left - pad) / w;
     }
 
     function place(p, now) {
       const raw = p - 0.5 - grab;
-      target = raw < 0 ? raw * 0.3 : raw > 3 ? 3 + (raw - 3) * 0.3 : raw;
+      target = raw < 0 ? raw * 0.3 : raw > 4 ? 4 + (raw - 4) * 0.3 : raw;
       if (pT) {
         const dt = Math.max(0.008, (now - pT) / 1000);
         pV += ((raw - pRaw) / dt - pV) * 0.35;
       }
       pRaw = raw; pT = now;
-      highlight(clamp(Math.round(raw), 0, 3));
+      highlight(clamp(Math.round(raw), 0, 4));
     }
 
     bar.addEventListener('pointerdown', e => {
@@ -1270,7 +1375,7 @@
       bar.classList.remove('down');
       if (e.timeStamp - pT > 90) pV = 0;
       pV = clamp(pV, -9, 9);
-      const dest = clamp(Math.round(pRaw + pV * 0.1), 0, 3);
+      const dest = clamp(Math.round(pRaw + pV * 0.1), 0, 4);
       target = dest;
       setActive(dest);
       vel += pV * 0.22;
@@ -1326,22 +1431,22 @@
       bar.style.setProperty('--x', cur.toFixed(4));
 
       const sm = (v, m, K) => v <= m - K ? v : m - K * Math.exp(-(v - (m - K)) / K);
-      const cx = 12 + cur * 214 + 107;
+      const cx = 12.5 + cur * 171 + 85.5;
       const horiz = w => [-sm(-(cx - w / 2), 48, 30), sm(cx + w / 2, 928, 30)];
       if (Math.abs(vel) > 0.6) dirv = Math.sign(vel);
       const jel = clamp((cur - lag) * dirv, -0.55, 0.55);
       let sxv = s * (1 + st) * (1 + 0.48 * jel) * (1 - 0.45 * zz), syv = sy * (1 + zz);
       sxv = Math.min(sxv, 1.38);
-      let [Lc, Rc] = horiz(196 * sxv);
-      const cmp = Math.max(0, 1 - (Rc - Lc) / (196 * sxv));
+      let [Lc, Rc] = horiz(154 * sxv);
+      const cmp = Math.max(0, 1 - (Rc - Lc) / (154 * sxv));
       vel *= 1 - Math.min(0.3, cmp * 4 * dt);
       syv *= 1 + 0.45 * cmp;
       const h0 = 165 * syv, h1 = sm(h0, 214, 14);
       sxv *= Math.sqrt(h0 / h1);
       syv = h1 / 165;
-      [Lc, Rc] = horiz(196 * sxv);
+      [Lc, Rc] = horiz(154 * sxv);
       bar.style.setProperty('--tx', ((Lc + Rc) / 2 - cx).toFixed(3));
-      bar.style.setProperty('--sx', ((Rc - Lc) / 196).toFixed(4));
+      bar.style.setProperty('--sx', ((Rc - Lc) / 154).toFixed(4));
       bar.style.setProperty('--sy', syv.toFixed(4));
       bar.style.setProperty('--p', clamp(g, 0, 1).toFixed(3));
 
@@ -1407,7 +1512,7 @@
     };
 
     function switchTabByIndex(index) {
-      const tabNames = ['home', 'stats', 'dev', 'settings'];
+      const tabNames = ['home', 'stats', 'dev', 'clothes', 'settings'];
       tabNames.forEach((t, n) => {
         const el = document.getElementById(`tab-${t}`);
         if (el) {
@@ -1427,6 +1532,8 @@
       } else if (index === 2) {
         loadDevelopment(currentDevWeek);
       } else if (index === 3) {
+        loadClothingWeather();
+      } else if (index === 4) {
         if (appStatus?.is_superadmin) {
           loadAdminWhitelist();
         }
@@ -2566,6 +2673,91 @@
         await loadAdminWhitelist();
       } catch (e) {
         alert('Ошибка удаления пользователя');
+      }
+    }
+
+    // --------------------------------------------------------------------------
+    // CLOTHING & KEMEROVO WEATHER LOGIC
+    // --------------------------------------------------------------------------
+    let weatherLoadedOnce = false;
+
+    async function loadClothingWeather(force = false) {
+      if (weatherLoadedOnce && !force) return;
+
+      const refreshIcon = document.querySelector('#weatherRefreshBtn i');
+      if (refreshIcon && force) {
+        refreshIcon.classList.add('animate-spin');
+        haptic('light');
+      }
+
+      try {
+        const fid = appStatus?.family?.id ? `family_id=${appStatus.family.id}&` : '';
+        const res = await fetch(`/api/weather/clothing?${fid}force=${force}`);
+        if (!res.ok) throw new Error('Weather error');
+        const data = await res.json();
+        weatherLoadedOnce = true;
+
+        const w = data.weather;
+        const c = data.clothing;
+
+        const fmtTemp = t => (t > 0 ? `+${t}` : `${t}`) + '°C';
+        document.getElementById('weatherIcon').innerText = w.condition_icon || '🌡';
+        document.getElementById('weatherTemp').innerText = fmtTemp(w.temp_c);
+        document.getElementById('weatherFeelsLike').innerText = fmtTemp(w.feels_like_c);
+        document.getElementById('weatherCondition').innerText = w.condition_text;
+        document.getElementById('weatherWind').innerText = `${w.wind_ms} м/с`;
+        document.getElementById('weatherHumidity').innerText = `${w.humidity}%`;
+        document.getElementById('weatherUpdatedAt').innerText = `Обновлено в ${w.updated_at}`;
+
+        const badgeEl = document.getElementById('clothingBadge');
+        badgeEl.innerText = c.badge;
+        const colorMap = {
+          red: 'bg-red-500/20 text-red-300 border-red-500/30',
+          sky: 'bg-sky-500/20 text-sky-300 border-sky-500/30',
+          blue: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
+          indigo: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30',
+          amber: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
+          emerald: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
+          orange: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
+        };
+        badgeEl.className = `text-[11px] px-2.5 py-0.5 rounded-full font-semibold border ${colorMap[c.badge_color] || colorMap.sky}`;
+
+        document.getElementById('clothingTitle').innerText = c.title;
+        document.getElementById('clothingSummary').innerText = c.summary;
+        document.getElementById('clothingDuration').innerText = c.walk_duration;
+        document.getElementById('clothingAgeRule').innerText = c.age_rule;
+        document.getElementById('clothingCheckTip').innerText = c.check_tip;
+
+        const alertsBox = document.getElementById('clothingAlertsBox');
+        if (c.alerts && c.alerts.length > 0) {
+          alertsBox.classList.remove('hidden');
+          alertsBox.innerHTML = c.alerts.map(a => `
+            <div class="p-3 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-[12px] text-amber-200 leading-relaxed">
+              ${a}
+            </div>
+          `).join('');
+        } else {
+          alertsBox.classList.add('hidden');
+          alertsBox.innerHTML = '';
+        }
+
+        const layersList = document.getElementById('clothingLayersList');
+        layersList.innerHTML = c.layers.map(item => `
+          <div class="p-3.5 rounded-2xl bg-white/[0.04] border border-white/[0.08] flex items-start gap-3">
+            <div class="w-9 h-9 rounded-xl bg-white/[0.06] border border-white/10 flex items-center justify-center text-lg shrink-0">
+              ${item.icon}
+            </div>
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-white/45">${item.layer}</div>
+              <div class="text-[13px] text-white/90 font-medium leading-snug mt-0.5">${item.item}</div>
+            </div>
+          </div>
+        `).join('');
+      } catch (e) {
+        console.error('Ошибка загрузки погоды и одежды:', e);
+        document.getElementById('weatherCondition').innerText = 'Не удалось загрузить погоду';
+      } finally {
+        if (refreshIcon) refreshIcon.classList.remove('animate-spin');
       }
     }
 
